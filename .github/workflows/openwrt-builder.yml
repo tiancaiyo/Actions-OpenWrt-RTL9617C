@@ -749,7 +749,10 @@ jobs:
       run: |
         cd openwrt
         echo "$(nproc) thread compile"
-        make -j$(nproc) || make -j1 || make -j1 V=s
+        rust_cargo="$(rustup which cargo)"
+        make -j"$(nproc)" RTL9617C_CARGO="$rust_cargo" \
+          || make -j1 RTL9617C_CARGO="$rust_cargo" \
+          || make -j1 V=s RTL9617C_CARGO="$rust_cargo"
         echo "status=success" >> "$GITHUB_OUTPUT"
         # 只认「设备选择」行：CONFIG_TARGET_DEVICE_<conf>_DEVICE_<profile>=y
         # 旧写法 '^CONFIG_TARGET.*DEVICE.*=y' 会把 CONFIG_TARGET_PER_DEVICE_ROOTFS=y 也匹配进来，
